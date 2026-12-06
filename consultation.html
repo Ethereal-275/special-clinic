@@ -489,6 +489,11 @@ button {
   color: var(--red);
 }
 
+.phrase-button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 .phrase-token {
   display: inline;
   border-bottom: 1px dotted rgba(74, 74, 68, 0.35);
@@ -2152,7 +2157,19 @@ body {
       if (phraseButton) {
         const section = phraseButton.closest(".section-block");
         const editor = section.querySelector(".rich-editor");
-        insertPhrase(editor, phraseButton.dataset.phrase, phraseButton.dataset.tone);
+        const existing = [...editor.querySelectorAll(".phrase-token")]
+          .find(token => token.textContent === phraseButton.dataset.phrase);
+        if (existing) {
+          const separator = existing.nextSibling;
+          if (separator?.nodeType === Node.TEXT_NODE && separator.data.startsWith("，")) {
+            separator.deleteData(0, 1);
+          }
+          existing.remove();
+          editor.normalize();
+          syncEditor(editor);
+        } else {
+          insertPhrase(editor, phraseButton.dataset.phrase, phraseButton.dataset.tone);
+        }
         return;
       }
       const customButton = event.target.closest("[data-add-custom]");
@@ -2246,6 +2263,10 @@ body {
   function prepareTokens(root) {
     root.querySelectorAll(".phrase-token").forEach((token) => {
       token.contentEditable = "false";
+    });
+    const selected = new Set([...root.querySelectorAll(".phrase-token")].map(token => token.textContent));
+    root.closest(".section-block")?.querySelectorAll("[data-phrase]").forEach(button => {
+      button.setAttribute("aria-pressed", String(selected.has(button.dataset.phrase)));
     });
   }
 
