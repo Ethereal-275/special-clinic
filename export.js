@@ -22,7 +22,26 @@ function zip(files){
 const office='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const word='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const relationships=content=>`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${content}</Relationships>`;
-const paragraph=(value,bold=false)=>`<w:p><w:r>${bold?'<w:rPr><w:b/></w:rPr>':''}<w:t xml:space="preserve">${esc(value)}</w:t></w:r></w:p>`;
+const run=(value,{bold=false,red=false}={})=>`<w:r><w:rPr>${bold?'<w:b/>':''}${red?'<w:color w:val="C62828"/>':''}<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t xml:space="preserve">${esc(value)}</w:t></w:r>`;
+const paragraph=(value,bold=false)=>`<w:p>${run(value,{bold})}</w:p>`;
+function historyParagraph(section){
+  const template=document.createElement('template');
+  template.innerHTML=section.html || '';
+  const output=[run(section.label+'：')];
+  const lineBreak='<w:r><w:br/></w:r>';
+  function visit(item,red=false){
+    if(item.nodeType===Node.TEXT_NODE){output.push(run(item.textContent,{red}));return;}
+    if(item.nodeType!==Node.ELEMENT_NODE)return;
+    if(item.tagName==='BR'){output.push(lineBreak);return;}
+    const color=(item.style.color || item.getAttribute('color') || '').replace(/\s/g,'').toLowerCase();
+    const highlight=color ? ['red','#c62828','rgb(198,40,40)','#ff0000','rgb(255,0,0)'].includes(color) : red;
+    if(['DIV','P','LI'].includes(item.tagName) && item.previousSibling)output.push(lineBreak);
+    for(const child of item.childNodes)visit(child,highlight);
+  }
+  for(const child of template.content.childNodes)visit(child);
+  if(output.length===1)output.push(run(section.text || ''));
+  return `<w:p>${output.join('')}</w:p>`;
+}
 async function photo(entry){
   const img=new Image();img.src=entry.url;await img.decode();
   const canvas=document.createElement('canvas');
@@ -58,13 +77,14 @@ get('export').onclick=async()=>{
       body.push(paragraph(`${index+1}. ${p.name || '姓名待补充'}  ${p.diagnosis}`,true));
       if(p.consultation){
         const {patient,sections,extraNotes}=p.consultation;
-        const details=[['就诊日期',patient.visitDate],['记录人',patient.recorder],['主诉',patient.chiefComplaint],
-          ...sections.map(section=>[section.label,section.text]),['备注',extraNotes]];
+        const details=[['就诊日期',patient.visitDate],['记录人',patient.recorder],['主诉',patient.chiefComplaint]];
         for(const [label,value] of details){
           if(!value?.trim())continue;
           const [first,...rest]=value.trim().split(/\r?\n/);
           body.push(paragraph(label+'：'+first),...rest.map(line=>paragraph(line)));
         }
+        for(const section of sections)if(section.text?.trim())body.push(historyParagraph(section));
+        if(extraNotes?.trim())body.push(paragraph('备注：'+extraNotes.trim()));
       }
       const clinical=p.images.filter(x=>!x.rx);
       for(let j=0;j<clinical.length;j+=2){
@@ -83,7 +103,11 @@ get('export').onclick=async()=>{
       ['word/document.xml',doc],['word/_rels/document.xml.rels',relationships(rels.join(''))],...media
     ]);
     const url=URL.createObjectURL(file),link=node('a','',document.body);
-    link.href=url;link.download=(get('filename').value.trim()||'门诊照片').replace(/\.docx$/i,'')+'.docx';
+    const dated=patients.filter(p=>p.consultation?.patient.visitDate);
+    const title=dated.length
+      ? dated.map(p=>[p.name,p.diagnosis,p.consultation.patient.visitDate].filter(Boolean).join('_')).join('、')
+      : get('filename').value.trim()||'特需使用';
+    link.href=url;link.download=title.replace(/\.docx$/i,'').replace(/[<>:"/\\|?*]/g,'_').slice(0,190)+'.docx';
     link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
     status(`已生成 Word，共 ${patients.length} 位患者、${media.length} 张图片。`);
   }catch(error){status('导出失败。'+error.message);}finally{get('export').disabled=false;}
