@@ -91,7 +91,7 @@ get('export').onclick=async()=>{
         const row=[];for(const entry of clinical.slice(j,j+2))row.push(await drawing(entry));
         body.push(`<w:p>${row.join('')}</w:p>`);
       }
-      body.push(paragraph('用药：'+get('doctor').value),paragraph('中药：'+(p.formula || '待确认')));
+      body.push(paragraph('中药：'+(p.formula || '待确认')));
       if(p.western.trim())body.push(paragraph('西药：'+p.western));
       for(const entry of p.images.filter(x=>x.rx))body.push(`<w:p>${await drawing(entry)}</w:p>`);
       body.push('<w:p/>');
@@ -105,9 +105,9 @@ get('export').onclick=async()=>{
     const url=URL.createObjectURL(file),link=node('a','',document.body);
     const dated=patients.filter(p=>p.consultation?.patient.visitDate);
     const title=dated.length
-      ? dated.map(p=>[p.name,p.diagnosis,p.consultation.patient.visitDate].filter(Boolean).join('_')).join('、')
+      ? dated.map(p=>[p.name,p.diagnosis,p.consultation.patient.visitDate].filter(Boolean).join(' ')).join('、')
       : get('filename').value.trim()||'特需使用';
-    link.href=url;link.download=title.replace(/\.docx$/i,'').replace(/[<>:"/\\|?*]/g,'_').slice(0,190)+'.docx';
+    link.href=url;link.download=title.replace(/\.docx$/i,'').replace(/[<>:"/\\|?*]/g,' ').replace(/\s+/g,' ').trim().slice(0,190)+'.docx';
     link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
     status(`已生成 Word，共 ${patients.length} 位患者、${media.length} 张图片。`);
   }catch(error){status('导出失败。'+error.message);}finally{get('export').disabled=false;}
