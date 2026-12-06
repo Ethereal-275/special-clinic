@@ -1,0 +1,2691 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1eee7">
+  <title>问诊文字台</title>
+  <style>:root {
+  --ink: #272622;
+  --muted: #77736a;
+  --line: #ddd8ce;
+  --paper: #fffefa;
+  --canvas: #efede7;
+  --card: rgba(255, 255, 255, 0.8);
+  --wine: #8f4033;
+  --wine-dark: #713126;
+  --wine-soft: #f4e8e2;
+  --red: #c62828;
+  --green: #49745f;
+  --green-soft: #e8f1eb;
+  --amber: #9a6b28;
+  --amber-soft: #fbf3e4;
+  --blue: #426b88;
+  --blue-soft: #edf3f7;
+  --shadow: 0 12px 38px rgba(46, 39, 27, 0.08);
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 5% 0%, rgba(171, 137, 92, 0.13), transparent 29rem),
+    linear-gradient(135deg, #f2f0ea 0%, #eae7df 100%);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+}
+
+.topbar {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 11px clamp(16px, 3vw, 38px);
+  border-bottom: 1px solid rgba(86, 72, 50, 0.12);
+  background: rgba(249, 247, 242, 0.95);
+  backdrop-filter: blur(16px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  place-items: center;
+  border-radius: 12px 12px 12px 4px;
+  background: var(--wine);
+  color: #fff;
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 21px;
+}
+
+.brand h1,
+.brand p,
+.page-heading h2,
+.page-heading p,
+.card-heading h3 {
+  margin: 0;
+}
+
+.brand h1 {
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 19px;
+}
+
+.brand p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.layout {
+  display: grid;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  gap: 16px;
+  padding: 25px clamp(13px, 3vw, 36px) 100px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.page-heading h2 {
+  margin-top: 4px;
+  font-family: "KaiTi", "STKaiti", serif;
+  font-size: 28px;
+}
+
+.page-heading p {
+  max-width: 590px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.eyebrow {
+  color: var(--wine);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.card {
+  padding: 20px;
+  border: 1px solid rgba(92, 79, 58, 0.13);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(53, 46, 35, 0.025);
+}
+
+.card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.card-heading h3 {
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.button {
+  min-height: 40px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 150ms ease;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.button-primary {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: var(--wine-dark);
+}
+
+.button-quiet {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.button-danger {
+  border-color: #dfcbc5;
+  background: #fff6f3;
+  color: #8f3f32;
+}
+
+.button-small {
+  min-height: 33px;
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.button-full {
+  width: 100%;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #66625a;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.field textarea {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.65;
+}
+
+.field input:focus,
+.field textarea:focus,
+.rich-editor:focus {
+  border-color: rgba(143, 64, 51, 0.62);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(143, 64, 51, 0.08);
+}
+
+.meta-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meta-box {
+  display: grid;
+  gap: 4px;
+  padding: 11px 12px;
+  border: 1px solid #e3ded3;
+  border-radius: 9px;
+  background: #f8f5ee;
+}
+
+.meta-box span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.meta-box strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-value {
+  color: var(--wine);
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.08em;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 10px 11px;
+  border-radius: 9px;
+  background: var(--wine-soft);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.toggle-row input {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  accent-color: var(--wine);
+}
+
+.format-bar {
+  position: sticky;
+  z-index: 10;
+  top: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+  padding: 7px;
+  border: 1px solid #e3ded3;
+  border-radius: 9px;
+  background: rgba(248, 245, 238, 0.96);
+  backdrop-filter: blur(10px);
+}
+
+.format-bar button {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.format-bar button:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.format-bar .red-action {
+  color: var(--red);
+}
+
+.active-editor-label {
+  width: 100%;
+  padding: 2px 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.section-list {
+  display: grid;
+  gap: 12px;
+}
+
+.section-block {
+  padding: 15px;
+  border: 1px solid #e3ded4;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.section-count {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.rich-editor {
+  min-height: 57px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+.rich-editor:empty::before {
+  color: #aaa69d;
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+
+.phrase-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.phrase-button {
+  min-height: 31px;
+  padding: 5px 9px;
+  border: 1px solid #d8dfd9;
+  border-radius: 99px;
+  background: #f3f7f4;
+  color: #506257;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.phrase-button.is-finding {
+  border-color: #ead4cf;
+  background: #fff3ef;
+  color: #98483d;
+}
+
+.phrase-button:hover {
+  filter: brightness(0.98);
+  transform: translateY(-1px);
+}
+
+.custom-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.custom-entry input {
+  min-width: 0;
+  height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: 0;
+  background: #fff;
+  font-size: 11px;
+}
+
+.custom-entry button {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f7f4ed;
+  cursor: pointer;
+  color: #5f5b52;
+  font-size: 10px;
+}
+
+.custom-entry button.is-finding {
+  border-color: #ead4cf;
+  background: #fff3ef;
+  color: var(--red);
+}
+
+.phrase-token {
+  display: inline;
+  border-bottom: 1px dotted rgba(74, 74, 68, 0.35);
+  cursor: pointer;
+}
+
+.phrase-token[style*="#c62828"],
+.phrase-token[style*="rgb(198, 40, 40)"] {
+  color: var(--red);
+}
+
+.note-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--wine);
+  background: var(--wine-soft);
+  color: #74645d;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.file-drop {
+  position: relative;
+  display: grid;
+  min-height: 115px;
+  place-items: center;
+  padding: 18px;
+  border: 1px dashed #cdc6b8;
+  border-radius: 11px;
+  background: #f8f5ee;
+  color: var(--muted);
+  text-align: center;
+}
+
+.file-drop.is-over {
+  border-color: var(--wine);
+  background: var(--wine-soft);
+}
+
+.file-drop strong,
+.file-drop span {
+  display: block;
+}
+
+.file-drop strong {
+  margin-bottom: 4px;
+  color: #5d5951;
+  font-size: 12px;
+}
+
+.file-drop span {
+  font-size: 10px;
+}
+
+.upload-input {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip: rect(0 0 0 0);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.photo-card {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: #f3f1ec;
+}
+
+.photo-card .photo-index {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(28, 27, 24, 0.78);
+  color: #fff;
+  font-size: 9px;
+}
+
+.photo-card .photo-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 5px;
+}
+
+.photo-card .photo-actions button {
+  min-height: 28px;
+  border: 0;
+  border-radius: 5px;
+  background: #f5f2eb;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.photo-caption {
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  outline: 0;
+  background: #fff;
+  font-size: 10px;
+}
+
+.bottom-bar {
+  position: fixed;
+  z-index: 40;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px max(14px, calc((100vw - 1180px) / 2 + 36px));
+  border-top: 1px solid rgba(86, 72, 50, 0.15);
+  background: rgba(250, 248, 244, 0.96);
+  backdrop-filter: blur(14px);
+}
+
+.bottom-status {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.bottom-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 100;
+  bottom: 76px;
+  left: 50%;
+  max-width: calc(100vw - 30px);
+  padding: 10px 15px;
+  border-radius: 8px;
+  background: #292823;
+  color: #fff;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  transition: 180ms ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.notice {
+  padding: 10px 12px;
+  border: 1px solid #eadcbf;
+  border-radius: 8px;
+  background: var(--amber-soft);
+  color: #75613e;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.case-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.photo-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.photo-mini-grid:empty {
+  display: none;
+}
+
+.photo-mini {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  min-height: 68px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f5f2eb;
+}
+
+.photo-mini img {
+  display: block;
+  width: 100%;
+  height: 78px;
+  object-fit: cover;
+}
+
+.photo-mini span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(28, 27, 24, 0.76);
+  color: #fff;
+  font-size: 8px;
+}
+
+.import-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.package-box {
+  display: grid;
+  gap: 5px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #faf8f3;
+}
+
+.package-box strong {
+  font-size: 11px;
+}
+
+.package-box span {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.case-list {
+  display: grid;
+  gap: 9px;
+}
+
+.case-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.case-item.is-selected {
+  border-color: rgba(143, 64, 51, 0.55);
+  background: #fffaf7;
+  box-shadow: 0 0 0 2px rgba(143, 64, 51, 0.07);
+}
+
+.case-copy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.case-copy strong {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-copy span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 99px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.status-waiting {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.status-ready {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.empty-state {
+  padding: 22px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.library-list {
+  display: grid;
+  gap: 8px;
+}
+
+.library-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.library-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.library-copy strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-copy span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.library-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.paper-wrap {
+  overflow: auto;
+  padding: 12px;
+  border-radius: 11px;
+  background: #e7e3da;
+}
+
+.paper {
+  width: min(100%, 794px);
+  min-height: 920px;
+  margin: 0 auto;
+  padding: 60px 65px 70px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
+  color: #292929;
+}
+
+.paper-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 28px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.paper-chief {
+  margin: 0 0 28px;
+  color: var(--red);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.preview-section {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 22px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.preview-section-label {
+  font-weight: 500;
+}
+
+.preview-section-value {
+  min-height: 24px;
+  word-break: break-word;
+}
+
+.preview-section-value:empty::before {
+  color: #aaa79f;
+  content: "—";
+}
+
+.appendix {
+  margin-top: 34px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.appendix h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+}
+
+.appendix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.appendix-photo {
+  margin: 0;
+}
+
+.appendix-photo img {
+  display: block;
+  width: 100%;
+  max-height: 390px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  background: #f5f3ee;
+}
+
+.appendix-photo figcaption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .topbar {
+    min-height: 64px;
+    padding: 9px 13px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  .brand p,
+  .top-actions .button-quiet,
+  .top-actions .button-danger {
+    display: none;
+  }
+
+  .top-actions .button {
+    min-height: 36px;
+    padding: 7px 11px;
+  }
+
+  .layout {
+    gap: 11px;
+    padding: 17px 11px 95px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .page-heading h2 {
+    font-size: 24px;
+  }
+
+  .card {
+    padding: 16px 14px;
+    border-radius: 12px;
+  }
+
+  .input-grid,
+  .meta-strip,
+  .import-row {
+    grid-template-columns: 1fr;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    font-size: 16px;
+  }
+
+  .format-bar {
+    top: 64px;
+  }
+
+  .section-block {
+    padding: 13px 11px;
+  }
+
+  .rich-editor {
+    font-size: 15px;
+  }
+
+  .phrase-button {
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-card img {
+    height: 130px;
+  }
+
+  .bottom-bar {
+    padding: 8px 11px calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-status {
+    display: none;
+  }
+
+  .bottom-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr 1.4fr;
+  }
+
+  .bottom-actions .button {
+    min-height: 45px;
+  }
+
+  .paper-wrap {
+    margin: 0 -3px;
+    padding: 7px;
+  }
+
+  .paper {
+    min-height: 760px;
+    padding: 31px 23px 45px;
+  }
+
+  .paper-header,
+  .paper-chief,
+  .preview-section {
+    font-size: 13px;
+  }
+
+  .preview-section {
+    grid-template-columns: 73px minmax(0, 1fr);
+    margin-bottom: 18px;
+  }
+
+  .appendix-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .topbar,
+  .page-heading,
+  .bottom-bar,
+  .toast,
+  .no-print {
+    display: none !important;
+  }
+
+  .layout {
+    display: block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .paper-wrap {
+    overflow: visible;
+    padding: 0;
+    background: #fff;
+  }
+
+  .paper {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 22mm 20mm;
+    box-shadow: none;
+  }
+
+  .appendix {
+    break-before: page;
+  }
+
+  .appendix-photo {
+    break-inside: avoid;
+  }
+}
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro SC", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-text-size-adjust: 100%;
+}
+
+.topbar {
+  padding-top: max(11px, env(safe-area-inset-top));
+}
+
+.card,
+.section-block,
+.photo-card,
+.photo-mini {
+  -webkit-backface-visibility: hidden;
+}
+
+.bottom-bar {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 28px rgba(35, 30, 22, 0.1);
+}
+
+.platform-file-sheet {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  padding: 18px 12px calc(18px + env(safe-area-inset-bottom));
+  background: rgba(30, 27, 22, 0.42);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.platform-file-sheet-panel {
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding: 22px 18px 14px;
+  border-radius: 22px;
+  background: #fffefa;
+  color: #272622;
+  box-shadow: 0 20px 60px rgba(22, 19, 14, 0.28);
+}
+
+.platform-file-sheet-panel h3 {
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.platform-file-sheet-panel p {
+  margin: 0 0 16px;
+  color: #77736a;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.platform-file-sheet-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.platform-file-sheet-actions button {
+  min-height: 48px;
+  border: 1px solid #ddd8ce;
+  border-radius: 12px;
+  background: #f7f4ed;
+  color: #272622;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.platform-file-sheet-actions button.primary {
+  border-color: #8f4033;
+  background: #8f4033;
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .button,
+  .phrase-button,
+  .custom-entry button,
+  .format-bar button {
+    min-height: 44px;
+  }
+
+  .topbar {
+    padding-top: max(9px, env(safe-area-inset-top));
+  }
+
+  .layout {
+    padding-bottom: calc(102px + env(safe-area-inset-bottom));
+  }
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">文</span>
+      <div>
+        <h1>问诊文字台</h1>
+        <p>选词组 · 点字标红 · 导出文字病历</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="button button-primary" id="exportTextTop" type="button">导出文字文档</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="page-heading">
+      <div>
+        <span class="eyebrow">离线工作台 1 / 3</span>
+        <h2>问诊文字记录</h2>
+        <p>点击常用词组加入内容，不必逐字输入。异常词组默认标红，导出后得到一份可直接打开的 Word 问诊文档。</p>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="meta-strip">
+        <div class="meta-box">
+          <span>本病例配对码</span>
+          <strong class="code-value" id="caseCodeDisplay">—</strong>
+        </div>
+        <div class="meta-box">
+          <span>用途</span>
+          <strong>交给拍照台和整合页</strong>
+        </div>
+        <div class="meta-box">
+          <span>本地状态</span>
+          <strong id="saveStatus">已保存</strong>
+        </div>
+      </div>
+      <div class="notice" style="margin-top: 10px;">
+        将配对码告诉拍照人员。两个人不需要同一台手机，也不需要连接同一个网络。
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="button button-small button-quiet" id="copyCodeButton" type="button">复制配对码</button>
+        <button class="button button-small button-quiet" id="importTextButton" type="button">导入文字文档</button>
+        <button class="button button-small button-danger" id="newRecordButton" type="button">新建患者</button>
+        <input class="upload-input" id="importTextInput" type="file" accept=".docx,.json">
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-heading">
+        <div>
+          <h3>基本信息</h3>
+          <span class="hint">姓名、日期、数字需要人工确认</span>
+        </div>
+      </div>
+      <div class="input-grid">
+        <label class="field">
+          <span>患者姓名</span>
+          <input id="patientName" type="text" placeholder="例如：张女士">
+        </label>
+        <label class="field">
+          <span>诊断 / 主诉摘要</span>
+          <input id="diagnosis" type="text" placeholder="例如：皮疹">
+        </label>
+        <label class="field">
+          <span>问诊日期</span>
+          <input id="visitDate" type="date">
+        </label>
+        <label class="field">
+          <span>记录者</span>
+          <input id="recorder" type="text" placeholder="姓名">
+        </label>
+        <label class="field field-wide">
+          <span>主诉 / 病程</span>
+          <input id="chiefComplaint" type="text" placeholder="例如：全身红色皮疹 3 年余">
+        </label>
+      </div>
+      <label class="toggle-row">
+        <input id="needsPhotos" type="checkbox" checked>
+        <span><strong>该患者需要文档附照</strong><br>整合页会等待照片台导出的照片包；不需要时取消勾选。</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-heading">
+        <div>
+          <h3>问诊内容</h3>
+          <span class="hint">先点词组加入；点已加入的词组可在红/黑之间切换。也可长按选中任意文字后使用“标红”。</span>
+        </div>
+      </div>
+      <div class="format-bar" role="toolbar" aria-label="文字格式工具">
+        <span class="active-editor-label" id="activeEditorLabel">先点选一个问诊栏目</span>
+        <button type="button" data-command="bold"><strong>B</strong></button>
+        <button type="button" class="red-action" data-command="red">● 标红</button>
+        <button type="button" data-command="black">恢复黑色</button>
+        <button type="button" data-command="clear">清除格式</button>
+      </div>
+      <div class="section-list" id="sectionList"></div>
+    </section>
+
+    <section class="card">
+      <div class="input-grid">
+        <label class="field field-wide">
+          <span>补充记录</span>
+          <textarea id="extraNotes" rows="3" placeholder="医嘱、复诊安排或其他说明"></textarea>
+        </label>
+      </div>
+      <div class="note-box">
+        红色只表示你在原记录中需要强调的重点，不代表系统自行判断医学异常。导出前请核对所有红色片段。
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <span class="bottom-status" id="bottomStatus">草稿自动保存在当前页面</span>
+    <div class="bottom-actions">
+      <button class="button button-quiet" id="saveDraftButton" type="button">保存草稿</button>
+      <button class="button button-primary" id="exportTextBottom" type="button">导出文字 Word</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>(function (global) {
+  "use strict";
+
+  document.body.dataset.platform = "ios";
+  let activeDelivery = null;
+
+  function directDownload(fileName, blob) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function deliver(fileName, blob) {
+    const file = new File([blob], fileName, { type: blob.type || "application/octet-stream" });
+    activeDelivery = { fileName, blob, file };
+    showSheet(fileName);
+  }
+
+  function showSheet(fileName) {
+    document.querySelector(".platform-file-sheet")?.remove();
+    const sheet = document.createElement("div");
+    sheet.className = "platform-file-sheet";
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-label", "保存或分享文档");
+    sheet.innerHTML = `
+      <div class="platform-file-sheet-panel">
+        <h3>文档已经生成</h3>
+        <p>${escapeHtml(fileName)}</p>
+        <div class="platform-file-sheet-actions">
+          <button class="primary" type="button" data-file-share>存储到“文件”或分享</button>
+          <button type="button" data-file-download>直接下载</button>
+          <button type="button" data-file-close>关闭</button>
+        </div>
+      </div>`;
+    document.body.appendChild(sheet);
+    sheet.addEventListener("click", async (event) => {
+      if (event.target === sheet || event.target.closest("[data-file-close]")) {
+        sheet.remove();
+        return;
+      }
+      if (event.target.closest("[data-file-download]")) {
+        directDownload(activeDelivery.fileName, activeDelivery.blob);
+        sheet.remove();
+        return;
+      }
+      if (event.target.closest("[data-file-share]")) {
+        try {
+          if (navigator.canShare?.({ files: [activeDelivery.file] })) {
+            await navigator.share({
+              files: [activeDelivery.file],
+              title: activeDelivery.fileName,
+            });
+            sheet.remove();
+          } else {
+            directDownload(activeDelivery.fileName, activeDelivery.blob);
+            sheet.remove();
+          }
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            directDownload(activeDelivery.fileName, activeDelivery.blob);
+            sheet.remove();
+          }
+        }
+      }
+    });
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  global.ClinicPlatform = {
+    name: "ios",
+    deliver,
+  };
+})(window);
+
+(function (global) {
+  "use strict";
+
+  const encoder = new TextEncoder();
+  const crcTable = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) {
+        c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      }
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i += 1) {
+      crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function escapeXml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function dosDateTime(date = new Date()) {
+    const year = Math.max(1980, date.getFullYear());
+    return {
+      time: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+      date: ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate(),
+    };
+  }
+
+  function concatBytes(parts) {
+    const length = parts.reduce((sum, part) => sum + part.length, 0);
+    const result = new Uint8Array(length);
+    let offset = 0;
+    for (const part of parts) {
+      result.set(part, offset);
+      offset += part.length;
+    }
+    return result;
+  }
+
+  function u16(value) {
+    return new Uint8Array([value & 0xff, (value >>> 8) & 0xff]);
+  }
+
+  function u32(value) {
+    const number = value >>> 0;
+    return new Uint8Array([
+      number & 0xff,
+      (number >>> 8) & 0xff,
+      (number >>> 16) & 0xff,
+      (number >>> 24) & 0xff,
+    ]);
+  }
+
+  function makeZip(files) {
+    const stamp = dosDateTime();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const name = encoder.encode(file.name);
+      const data = file.data instanceof Uint8Array ? file.data : encoder.encode(file.data);
+      const checksum = crc32(data);
+      const localHeader = concatBytes([
+        u32(0x04034b50),
+        u16(20),
+        u16(0x0800),
+        u16(0),
+        u16(stamp.time),
+        u16(stamp.date),
+        u32(checksum),
+        u32(data.length),
+        u32(data.length),
+        u16(name.length),
+        u16(0),
+        name,
+      ]);
+      localParts.push(localHeader, data);
+
+      const centralHeader = concatBytes([
+        u32(0x02014b50),
+        u16(20),
+        u16(20),
+        u16(0x0800),
+        u16(0),
+        u16(stamp.time),
+        u16(stamp.date),
+        u32(checksum),
+        u32(data.length),
+        u32(data.length),
+        u16(name.length),
+        u16(0),
+        u16(0),
+        u16(0),
+        u16(0),
+        u32(0),
+        u32(offset),
+        name,
+      ]);
+      centralParts.push(centralHeader);
+      offset += localHeader.length + data.length;
+    }
+
+    const central = concatBytes(centralParts);
+    const end = concatBytes([
+      u32(0x06054b50),
+      u16(0),
+      u16(0),
+      u16(files.length),
+      u16(files.length),
+      u32(central.length),
+      u32(offset),
+      u16(0),
+    ]);
+    return concatBytes([...localParts, central, end]);
+  }
+
+  function runXml(run, defaults = {}) {
+    const text = String(run.text ?? "");
+    if (!text) return "";
+    const pieces = text.split("\n");
+    const bold = run.bold ?? defaults.bold;
+    const color = run.color ?? defaults.color;
+    const size = run.size ?? defaults.size;
+    const font = run.font ?? defaults.font;
+    const properties = [];
+
+    if (font) {
+      properties.push(
+        `<w:rFonts w:ascii="${escapeXml(font)}" w:hAnsi="${escapeXml(font)}" w:eastAsia="${escapeXml(font)}"/>`,
+      );
+    }
+    if (bold) properties.push("<w:b/>");
+    if (color) properties.push(`<w:color w:val="${escapeXml(color.replace("#", "").toUpperCase())}"/>`);
+    if (size) properties.push(`<w:sz w:val="${Math.round(size * 2)}"/><w:szCs w:val="${Math.round(size * 2)}"/>`);
+
+    return pieces
+      .map((piece, index) => {
+        const breakXml = index > 0 ? "<w:r><w:br/></w:r>" : "";
+        return `${breakXml}<w:r><w:rPr>${properties.join("")}</w:rPr><w:t xml:space="preserve">${escapeXml(piece)}</w:t></w:r>`;
+      })
+      .join("");
+  }
+
+  function paragraphXml(paragraph) {
+    const paragraphs = [];
+    const runs = paragraph.runs?.length ? paragraph.runs : [{ text: paragraph.text || "" }];
+    const text = runs.map((run) => run.text || "").join("");
+    const splitRuns = [];
+
+    runs.forEach((run) => {
+      const value = String(run.text ?? "");
+      const pieces = value.split("\n");
+      pieces.forEach((piece, index) => {
+        if (index > 0) splitRuns.push({ ...run, text: "\n" });
+        if (piece) splitRuns.push({ ...run, text: piece });
+      });
+    });
+
+    const groups = [[]];
+    splitRuns.forEach((run) => {
+      if (run.text === "\n") {
+        groups.push([]);
+      } else {
+        groups[groups.length - 1].push(run);
+      }
+    });
+
+    groups.forEach((group, index) => {
+      if (!group.length && groups.length > 1 && index < groups.length - 1) {
+        groups[index + 1].unshift({ text: "" });
+      }
+    });
+
+    groups.forEach((group, index) => {
+      const properties = [];
+      const line = Math.round((paragraph.line || 1.5) * 240);
+      properties.push(`<w:line w:val="${line}" w:lineRule="auto"/>`);
+      properties.push(`<w:spacing w:before="${paragraph.before || 0}" w:after="${paragraph.after ?? 160}"/>`);
+      if (paragraph.align) properties.push(`<w:jc w:val="${paragraph.align}"/>`);
+      if (paragraph.indentLeft) properties.push(`<w:ind w:left="${paragraph.indentLeft}"/>`);
+      if (paragraph.keepNext) properties.push("<w:keepNext/>");
+
+      const content = group.map((run) => runXml(run, {
+        bold: paragraph.bold,
+        color: paragraph.color,
+        size: paragraph.size || 11,
+        font: paragraph.font || "宋体",
+      })).join("");
+
+      paragraphs.push(`<w:p><w:pPr>${properties.join("")}</w:pPr>${content}</w:p>`);
+    });
+
+    if (!runs.some((run) => run.text) && !text) {
+      paragraphs.push(
+        `<w:p><w:pPr><w:spacing w:after="${paragraph.after ?? 160}"/></w:pPr></w:p>`,
+      );
+    }
+
+    return paragraphs.join("");
+  }
+
+  function imageParagraphXml(image, relationId, index, dimensions) {
+    const cx = Math.round(dimensions.width * 360000);
+    const cy = Math.round(dimensions.height * 360000);
+    const id = index + 10;
+    return `
+      <w:p>
+        <w:pPr><w:jc w:val="center"/><w:spacing w:before="120" w:after="80"/></w:pPr>
+        <w:r>
+          <w:drawing>
+            <wp:inline distT="0" distB="0" distL="0" distR="0">
+              <wp:extent cx="${cx}" cy="${cy}"/>
+              <wp:docPr id="${id}" name="问诊照片 ${index + 1}"/>
+              <wp:cNvGraphicFramePr>
+                <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+              </wp:cNvGraphicFramePr>
+              <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                  <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                    <pic:nvPicPr>
+                      <pic:cNvPr id="${id}" name="问诊照片 ${index + 1}"/>
+                      <pic:cNvPicPr/>
+                    </pic:nvPicPr>
+                    <pic:blipFill>
+                      <a:blip r:embed="${relationId}"/>
+                      <a:stretch><a:fillRect/></a:stretch>
+                    </pic:blipFill>
+                    <pic:spPr>
+                      <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+                      <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                    </pic:spPr>
+                  </pic:pic>
+                </a:graphicData>
+              </a:graphic>
+            </wp:inline>
+          </w:drawing>
+        </w:r>
+      </w:p>`;
+  }
+
+  function fitImage(image) {
+    const maxWidth = 16;
+    const maxHeight = 21;
+    let width = Number(image.width) || 1;
+    let height = Number(image.height) || 1;
+    const scale = Math.min(maxWidth / width, maxHeight / height, 1);
+    width *= scale;
+    height *= scale;
+    return { width, height };
+  }
+
+  function dataUrlBytes(dataUrl) {
+    const match = /^data:[^;]+;base64,(.*)$/.exec(dataUrl);
+    if (!match) throw new Error("照片格式无法读取");
+    const binary = atob(match[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  async function createDocx(options) {
+    const paragraphs = options.paragraphs || [];
+    const images = options.images || [];
+    const extraFiles = options.extraFiles || [];
+    const files = [];
+    const relationships = [
+      '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+    ];
+
+    const imageParagraphs = [];
+    images.forEach((image, index) => {
+      const relationId = `rIdImage${index + 1}`;
+      relationships.push(
+        `<Relationship Id="${relationId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${index + 1}.jpeg"/>`,
+      );
+      imageParagraphs.push(imageParagraphXml(image, relationId, index, fitImage(image)));
+      imageParagraphs.push(
+        paragraphXml({
+          runs: [{ text: image.caption || `附照 ${index + 1}` }],
+          align: "center",
+          size: 9,
+          color: "777777",
+          after: 220,
+        }),
+      );
+      files.push({
+        name: `word/media/image${index + 1}.jpeg`,
+        data: dataUrlBytes(image.dataUrl),
+      });
+    });
+
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <w:document
+        xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+        <w:body>
+          ${paragraphs.map(paragraphXml).join("")}
+          ${images.length ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : ""}
+          ${imageParagraphs.join("")}
+          <w:sectPr>
+            <w:pgSz w:w="11906" w:h="16838"/>
+            <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/>
+          </w:sectPr>
+        </w:body>
+      </w:document>`;
+
+    files.unshift(
+      {
+        name: "[Content_Types].xml",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+            <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+            <Default Extension="xml" ContentType="application/xml"/>
+            <Default Extension="jpeg" ContentType="image/jpeg"/>
+            <Default Extension="json" ContentType="application/json"/>
+            <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+            <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+          </Types>`,
+      },
+      {
+        name: "_rels/.rels",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+            <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+          </Relationships>`,
+      },
+      {
+        name: "word/_rels/document.xml.rels",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+            ${relationships.join("")}
+          </Relationships>`,
+      },
+      {
+        name: "word/styles.xml",
+        data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+            <w:docDefaults>
+              <w:rPrDefault>
+                <w:rPr>
+                  <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="宋体"/>
+                  <w:sz w:val="22"/>
+                  <w:szCs w:val="22"/>
+                </w:rPr>
+              </w:rPrDefault>
+            </w:docDefaults>
+            <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+              <w:name w:val="Normal"/>
+              <w:qFormat/>
+            </w:style>
+          </w:styles>`,
+      },
+      { name: "word/document.xml", data: documentXml },
+    );
+
+    for (const file of extraFiles) {
+      if (!file?.name || file.data == null) continue;
+      files.push({
+        name: String(file.name).replace(/^\/+/, ""),
+        data: file.data instanceof Uint8Array ? file.data : encoder.encode(String(file.data)),
+      });
+    }
+
+    const zip = makeZip(files);
+    return new Blob([zip], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    });
+  }
+
+  global.ClinicDocx = {
+    createDocx,
+    escapeXml,
+    _makeZip: makeZip,
+  };
+})(window);
+
+(function (global) {
+  "use strict";
+
+  const decoder = new TextDecoder("utf-8");
+
+  async function readPackage(file) {
+    if (!file) throw new Error("没有选择文件");
+    if (file.size > 60 * 1024 * 1024) throw new Error("文档超过 60 MB，请减少照片后重试");
+    if (/\.json$/i.test(file.name || "")) {
+      return JSON.parse(await file.text());
+    }
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    if (!isZip(bytes)) throw new Error("请选择文字台或照片台导出的 Word 文档");
+    const entries = await readStoredZip(bytes);
+    const dataPart = entries.get("customXml/clinic-data.json");
+    if (!dataPart) {
+      throw new Error("这份 Word 不是由离线工作台导出的，未找到病例数据");
+    }
+    return JSON.parse(decoder.decode(dataPart));
+  }
+
+  function isZip(bytes) {
+    return bytes.length >= 4 &&
+      bytes[0] === 0x50 && bytes[1] === 0x4b &&
+      bytes[2] === 0x03 && bytes[3] === 0x04;
+  }
+
+  async function readStoredZip(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const eocd = findEndOfCentralDirectory(view);
+    if (eocd < 0) throw new Error("Word 文档结构无法读取");
+    const fileCount = view.getUint16(eocd + 10, true);
+    let offset = view.getUint32(eocd + 16, true);
+    const entries = new Map();
+
+    for (let index = 0; index < fileCount; index += 1) {
+      if (view.getUint32(offset, true) !== 0x02014b50) {
+        throw new Error("Word 文档目录结构损坏");
+      }
+      const compression = view.getUint16(offset + 10, true);
+      const compressedSize = view.getUint32(offset + 20, true);
+      const nameLength = view.getUint16(offset + 28, true);
+      const extraLength = view.getUint16(offset + 30, true);
+      const commentLength = view.getUint16(offset + 32, true);
+      const localOffset = view.getUint32(offset + 42, true);
+      const nameStart = offset + 46;
+      const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength));
+
+      if (view.getUint32(localOffset, true) !== 0x04034b50) {
+        throw new Error("Word 文档文件头损坏");
+      }
+      const localNameLength = view.getUint16(localOffset + 26, true);
+      const localExtraLength = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+      const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
+
+      if (compression === 0) {
+        entries.set(name, compressed);
+      } else if (compression === 8 && "DecompressionStream" in global) {
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        entries.set(name, new Uint8Array(await new Response(stream).arrayBuffer()));
+      } else {
+        throw new Error("这份 Word 已被重新压缩保存，请重新使用文字台或照片台导出的原文件");
+      }
+      offset = nameStart + nameLength + extraLength + commentLength;
+    }
+    return entries;
+  }
+
+  function findEndOfCentralDirectory(view) {
+    const minimum = Math.max(0, view.byteLength - 65557);
+    for (let index = view.byteLength - 22; index >= minimum; index -= 1) {
+      if (view.getUint32(index, true) === 0x06054b50) return index;
+    }
+    return -1;
+  }
+
+  global.ClinicPackage = {
+    read: readPackage,
+  };
+})(window);
+
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "clinic-text-desk-v1";
+  const PACKAGE_SCHEMA = "clinic-consultation/text";
+  const RED = "#c62828";
+  const INK = "#252522";
+
+  const SECTION_DEFINITIONS = [
+    {
+      key: "cold",
+      label: "1. 寒热",
+      placeholder: "点下方词组，或直接输入",
+      phrases: [
+        ["不怕冷", "normal"], ["怕冷", "finding"], ["畏寒", "finding"],
+        ["不怕热", "normal"], ["怕热", "finding"], ["手脚正常", "normal"],
+        ["手脚冰凉", "finding"], ["手脚发热", "finding"], ["不爱吃凉", "finding"],
+        ["夏天空调开多少度", "normal"], ["吃凉无不适", "normal"],
+      ],
+    },
+    {
+      key: "sweat",
+      label: "2. 问汗",
+      placeholder: "点下方词组，或直接输入",
+      phrases: [
+        ["出汗正常", "normal"], ["少汗", "finding"], ["多汗", "finding"],
+        ["夜间盗汗", "finding"], ["平时无汗", "finding"], ["全身出汗", "normal"],
+        ["头颈部爱出汗", "finding"], ["胸背部爱出汗", "finding"],
+        ["四肢爱出汗", "finding"], ["手心脚心爱出汗", "finding"],
+        ["出汗怕风吹", "finding"],
+      ],
+    },
+    {
+      key: "head",
+      label: "3. 头面",
+      placeholder: "点下方词组，或直接输入",
+      phrases: [
+        ["无口臭口干口苦口黏", "normal"], ["头晕", "finding"],
+        ["头痛", "finding"], ["口臭", "finding"], ["口干", "finding"],
+        ["口苦", "finding"], ["口黏", "finding"],
+      ],
+    },
+    {
+      key: "stool",
+      label: "4. 大小便",
+      placeholder: "点下方词组，或直接输入",
+      phrases: [
+        ["1 次/日", "normal"], ["2–3 次/日", "normal"], ["便秘", "finding"],
+        ["2–3 日/次", "finding"], ["稀溏", "finding"], ["成形", "normal"],
+        ["不粘马桶", "normal"], ["粘马桶", "finding"], ["小便黄", "finding"],
+        ["小便有泡沫", "finding"],
+      ],
+    },
+    {
+      key: "chest",
+      label: "5. 胸腹",
+      placeholder: "点下方词组，或直接输入",
+      phrases: [
+        ["胸口无不适", "normal"], ["胸闷", "finding"], ["心慌", "finding"],
+        ["腹部无不适", "normal"], ["腹胀", "finding"], ["腹痛", "finding"],
+        ["嗳气反酸", "finding"], ["肚子咕噜咕噜叫", "finding"],
+      ],
+    },
+    {
+      key: "diet",
+      label: "6. 饮食",
+      placeholder: "点下方词组，或直接输入",
+      phrases: [
+        ["饮水量正常", "normal"], ["饮水少", "finding"], ["饮水多", "finding"],
+        ["喜温水", "normal"], ["喜凉水", "finding"], ["胃口饭量正常", "normal"],
+        ["食欲差", "finding"],
+      ],
+    },
+    {
+      key: "sleep",
+      label: "7. 睡眠",
+      placeholder: "点下方词组，或直接输入",
+      phrases: [
+        ["睡眠正常", "normal"], ["入睡困难", "finding"], ["易醒", "finding"],
+        ["多梦", "finding"], ["早醒", "finding"],
+      ],
+    },
+    {
+      key: "menstruation",
+      label: "8. 月经",
+      placeholder: "点下方词组，或直接输入",
+      phrases: [
+        ["月经规律", "normal"], ["经期正常", "normal"], ["痛经", "finding"],
+        ["量少", "finding"], ["量多", "finding"], ["提前", "finding"],
+        ["延后", "finding"], ["有血块", "finding"], ["颜色发黑", "finding"],
+        ["已绝经", "normal"],
+      ],
+    },
+  ];
+
+  const state = {
+    caseCode: createCaseCode(),
+    patientName: "",
+    diagnosis: "",
+    visitDate: localDateValue(),
+    recorder: "",
+    chiefComplaint: "",
+    needsPhotos: true,
+    sections: {},
+    extraNotes: "",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  let activeEditor = null;
+  let saveTimer = null;
+  let toastTimer = null;
+  let sectionEventsBound = false;
+  const elements = {};
+
+  document.addEventListener("DOMContentLoaded", init);
+
+  function init() {
+    cacheElements();
+    restoreDraft();
+    buildSectionEditor();
+    syncForm();
+    bindEvents();
+    updateMeta();
+    if (window.parent !== window) {
+      const next = document.createElement("button");
+      next.type = "button";
+      next.textContent = "保存问诊，进入拍照";
+      next.style.cssText = "position:sticky;bottom:0;display:block;margin:12px auto;padding:14px 22px;border:0;border-radius:8px;background:#08675d;color:white;font:inherit;z-index:20";
+      document.body.append(next);
+      for (const key of ["exportTextTop", "exportTextBottom", "saveDraftButton"]) {
+        if (elements[key]) elements[key].hidden = true;
+      }
+      next.addEventListener("click", () => {
+        const record = toPackage();
+        if (!record.patient.name) {
+          showToast("请先填写患者姓名");
+          elements.patientName.focus();
+          return;
+        }
+        window.parent.postMessage({type:"clinic-consultation-ready", record}, "*");
+      });
+    }
+  }
+
+  function cacheElements() {
+    [
+      "caseCodeDisplay", "saveStatus", "bottomStatus", "copyCodeButton",
+      "importTextButton", "importTextInput", "newRecordButton",
+      "exportTextTop", "exportTextBottom", "saveDraftButton", "patientName",
+      "diagnosis", "visitDate", "recorder", "chiefComplaint", "needsPhotos",
+      "sectionList", "activeEditorLabel", "extraNotes", "toast",
+    ].forEach((id) => {
+      elements[id] = document.getElementById(id);
+    });
+  }
+
+  function bindEvents() {
+    ["patientName", "diagnosis", "visitDate", "recorder", "chiefComplaint", "extraNotes"].forEach((id) => {
+      elements[id].addEventListener("input", () => {
+        state[id] = elements[id].value;
+        scheduleSave();
+        updateMeta();
+      });
+    });
+
+    elements.needsPhotos.addEventListener("change", () => {
+      state.needsPhotos = elements.needsPhotos.checked;
+      scheduleSave();
+      updateMeta();
+    });
+
+    document.querySelector(".format-bar").addEventListener("mousedown", (event) => {
+      if (event.target.closest("button")) event.preventDefault();
+    });
+    document.querySelector(".format-bar").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-command]");
+      if (button) applyFormat(button.dataset.command);
+    });
+
+    elements.exportTextTop.addEventListener("click", exportTextDocument);
+    elements.exportTextBottom.addEventListener("click", exportTextDocument);
+    elements.saveDraftButton.addEventListener("click", () => saveDraft(true));
+    elements.copyCodeButton.addEventListener("click", copyCaseCode);
+    elements.newRecordButton.addEventListener("click", startNewRecord);
+    elements.importTextButton.addEventListener("click", () => elements.importTextInput.click());
+    elements.importTextInput.addEventListener("change", importTextPackage);
+    window.addEventListener("beforeunload", saveDraft);
+  }
+
+  function buildSectionEditor() {
+    elements.sectionList.innerHTML = SECTION_DEFINITIONS.map((section) => `
+      <section class="section-block" data-section-key="${section.key}">
+        <div class="section-head">
+          <span class="section-title">${escapeHtml(section.label)}</span>
+          <span style="display:flex;align-items:center;gap:7px;">
+            <span class="section-count">点词组加入 · 点红字切换</span>
+            <button class="button button-small button-quiet" type="button" data-clear-section="${section.key}">清空</button>
+          </span>
+        </div>
+        <div class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true"
+             data-editor-key="${section.key}" data-placeholder="${escapeHtml(section.placeholder)}"></div>
+        <div class="phrase-list">
+          ${section.phrases.map(([text, tone]) => `
+            <button class="phrase-button ${tone === "finding" ? "is-finding" : ""}"
+                    type="button" data-phrase="${escapeHtml(text)}"
+                    data-tone="${tone}" title="${tone === "finding" ? "加入后默认标红" : "加入后为黑色"}">
+              ${tone === "finding" ? "● " : "＋ "}${escapeHtml(text)}
+            </button>`).join("")}
+        </div>
+        <div class="custom-entry">
+          <input type="text" data-custom-input="${section.key}" placeholder="需要填写具体温度、时间或说明时在这里输入">
+          <button type="button" data-add-custom="${section.key}" data-custom-tone="normal">＋ 加入</button>
+          <button class="is-finding" type="button" data-add-custom="${section.key}" data-custom-tone="finding">● 标红</button>
+        </div>
+      </section>`).join("");
+
+    if (!sectionEventsBound) {
+      elements.sectionList.addEventListener("click", (event) => {
+      const clearButton = event.target.closest("[data-clear-section]");
+      if (clearButton) {
+        const section = clearButton.closest(".section-block");
+        const editor = section.querySelector(".rich-editor");
+        if (editor.textContent.trim() && window.confirm("清空这个问诊栏目吗？")) {
+          editor.innerHTML = "";
+          syncEditor(editor);
+        }
+        return;
+      }
+      const phraseButton = event.target.closest("[data-phrase]");
+      if (phraseButton) {
+        const section = phraseButton.closest(".section-block");
+        const editor = section.querySelector(".rich-editor");
+        insertPhrase(editor, phraseButton.dataset.phrase, phraseButton.dataset.tone);
+        return;
+      }
+      const customButton = event.target.closest("[data-add-custom]");
+      if (customButton) {
+        const section = customButton.closest(".section-block");
+        const input = section.querySelector("[data-custom-input]");
+        const text = input.value.trim();
+        if (!text) {
+          input.focus();
+          showToast("请先填写需要补充的内容");
+          return;
+        }
+        const editor = section.querySelector(".rich-editor");
+        insertPhrase(editor, text, customButton.dataset.customTone || "normal");
+        input.value = "";
+        return;
+      }
+      const token = event.target.closest(".phrase-token");
+      if (token) {
+        event.preventDefault();
+        const current = token.style.color || token.getAttribute("color") || "";
+        token.style.color = isRed(current) ? INK : RED;
+        const editor = token.closest(".rich-editor");
+        syncEditor(editor);
+      }
+      });
+
+      elements.sectionList.addEventListener("focusin", (event) => {
+      const editor = event.target.closest(".rich-editor");
+      if (!editor) return;
+      activeEditor = editor;
+      const key = editor.dataset.editorKey;
+      const section = SECTION_DEFINITIONS.find((item) => item.key === key);
+      elements.activeEditorLabel.textContent = `${section?.label || "问诊内容"}：选中文字后可标红`;
+      });
+
+      elements.sectionList.addEventListener("input", (event) => {
+      const editor = event.target.closest(".rich-editor");
+      if (editor) syncEditor(editor);
+      });
+
+      elements.sectionList.addEventListener("paste", (event) => {
+      if (!event.target.closest(".rich-editor")) return;
+      event.preventDefault();
+      const text = event.clipboardData?.getData("text/plain") || "";
+      document.execCommand("insertText", false, text.replace(/\r/g, ""));
+      });
+      elements.sectionList.addEventListener("keydown", (event) => {
+        const input = event.target.closest("[data-custom-input]");
+        if (!input || event.key !== "Enter") return;
+        event.preventDefault();
+        input.closest(".section-block").querySelector("[data-add-custom]").click();
+      });
+      sectionEventsBound = true;
+    }
+
+    SECTION_DEFINITIONS.forEach((section) => {
+      state.sections[section.key] = state.sections[section.key] || "";
+      const editor = elements.sectionList.querySelector(`[data-editor-key="${section.key}"]`);
+      editor.innerHTML = sanitizeEditorHtml(state.sections[section.key]);
+      prepareTokens(editor);
+    });
+  }
+
+  function insertPhrase(editor, phrase, tone) {
+    editor.focus();
+    const currentText = editor.textContent.trim();
+    if (currentText && !/[，。；、,\s]$/.test(currentText)) {
+      editor.appendChild(document.createTextNode("，"));
+    }
+    const token = document.createElement("span");
+    token.className = "phrase-token";
+    token.dataset.phraseToken = "1";
+    token.contentEditable = "false";
+    token.textContent = phrase;
+    if (tone === "finding") token.style.color = RED;
+    editor.appendChild(token);
+    editor.appendChild(document.createTextNode("，"));
+    editor.normalize();
+    syncEditor(editor);
+    editor.focus();
+  }
+
+  function syncEditor(editor) {
+    if (!editor) return;
+    prepareTokens(editor);
+    state.sections[editor.dataset.editorKey] = sanitizeEditorHtml(editor.innerHTML);
+    scheduleSave();
+  }
+
+  function prepareTokens(root) {
+    root.querySelectorAll(".phrase-token").forEach((token) => {
+      token.contentEditable = "false";
+    });
+  }
+
+  function applyFormat(command) {
+    if (!activeEditor) {
+      showToast("请先点选一个问诊栏目");
+      return;
+    }
+    activeEditor.focus();
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed) {
+      showToast("请先长按或拖动选中文字");
+      return;
+    }
+    document.execCommand("styleWithCSS", false, true);
+    if (command === "bold") document.execCommand("bold", false);
+    else if (command === "red") document.execCommand("foreColor", false, RED);
+    else if (command === "black") document.execCommand("foreColor", false, INK);
+    else if (command === "clear") document.execCommand("removeFormat", false);
+    activeEditor.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function syncForm() {
+    elements.caseCodeDisplay.textContent = state.caseCode;
+    elements.patientName.value = state.patientName || "";
+    elements.diagnosis.value = state.diagnosis || "";
+    elements.visitDate.value = state.visitDate || localDateValue();
+    elements.recorder.value = state.recorder || "";
+    elements.chiefComplaint.value = state.chiefComplaint || "";
+    elements.extraNotes.value = state.extraNotes || "";
+    elements.needsPhotos.checked = state.needsPhotos !== false;
+  }
+
+  function updateMeta() {
+    elements.bottomStatus.textContent =
+      `${state.patientName || "未命名患者"} · ${state.caseCode} · ${state.needsPhotos ? "需要附照" : "不需要附照"}`;
+  }
+
+  function scheduleSave() {
+    window.clearTimeout(saveTimer);
+    elements.saveStatus.textContent = "正在保存…";
+    elements.saveStatus.style.color = "var(--amber)";
+    saveTimer = window.setTimeout(saveDraft, 450);
+  }
+
+  function saveDraft(showMessage = false) {
+    state.updatedAt = new Date().toISOString();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toPackage()));
+      elements.saveStatus.textContent = "已保存";
+      elements.saveStatus.style.color = "var(--green)";
+      if (showMessage) showToast("文字草稿已保存在本页");
+    } catch {
+      elements.saveStatus.textContent = "保存失败";
+      elements.saveStatus.style.color = "var(--red)";
+      if (showMessage) showToast("浏览器存储空间不足，请先导出文字 Word");
+    }
+  }
+
+  function restoreDraft() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved?.schema === PACKAGE_SCHEMA) hydrateFromPackage(saved);
+    } catch {
+      // Start a fresh record when local draft is unavailable.
+    }
+  }
+
+  function hydrateFromPackage(pkg) {
+    state.caseCode = normalizeCaseCode(pkg.caseCode) || createCaseCode();
+    state.patientName = String(pkg.patient?.name || "");
+    state.diagnosis = String(pkg.patient?.diagnosis || "");
+    state.visitDate = String(pkg.patient?.visitDate || localDateValue());
+    state.recorder = String(pkg.patient?.recorder || "");
+    state.chiefComplaint = String(pkg.patient?.chiefComplaint || "");
+    state.needsPhotos = pkg.patient?.needsPhotos !== false;
+    state.extraNotes = String(pkg.extraNotes || "");
+    state.createdAt = pkg.createdAt || new Date().toISOString();
+    state.updatedAt = pkg.updatedAt || new Date().toISOString();
+    state.sections = {};
+    const incoming = Array.isArray(pkg.sections) ? pkg.sections : [];
+    SECTION_DEFINITIONS.forEach((section) => {
+      const found = incoming.find((item) => item.key === section.key);
+      state.sections[section.key] = found?.html || "";
+    });
+  }
+
+  function toPackage() {
+    SECTION_DEFINITIONS.forEach((section) => {
+      const editor = elements.sectionList.querySelector(`[data-editor-key="${section.key}"]`);
+      if (editor) state.sections[section.key] = sanitizeEditorHtml(editor.innerHTML);
+    });
+    return {
+      schema: PACKAGE_SCHEMA,
+      version: 1,
+      caseCode: state.caseCode,
+      patient: {
+        name: state.patientName.trim(),
+        diagnosis: state.diagnosis.trim(),
+        visitDate: state.visitDate,
+        recorder: state.recorder.trim(),
+        chiefComplaint: state.chiefComplaint.trim(),
+        needsPhotos: state.needsPhotos,
+      },
+      sections: SECTION_DEFINITIONS.map((section) => {
+        const html = state.sections[section.key] || "";
+        return {
+          key: section.key,
+          label: section.label,
+          html,
+          text: htmlToText(html),
+        };
+      }),
+      extraNotes: state.extraNotes.trim(),
+      createdAt: state.createdAt,
+      updatedAt: state.updatedAt,
+      exportedAt: new Date().toISOString(),
+    };
+  }
+
+  async function exportTextDocument() {
+    if (!state.patientName.trim() && !state.diagnosis.trim() && !state.chiefComplaint.trim()) {
+      showToast("请至少填写姓名、诊断或主诉中的一项");
+      return;
+    }
+    if (!window.ClinicDocx) {
+      showToast("Word 导出组件尚未加载，请重新打开本页");
+      return;
+    }
+    saveDraft();
+    const pkg = toPackage();
+    const buttons = [elements.exportTextTop, elements.exportTextBottom];
+    buttons.forEach((button) => {
+      button.disabled = true;
+      button.textContent = "正在生成…";
+    });
+    try {
+      const blob = await window.ClinicDocx.createDocx({
+        paragraphs: buildTextDocumentParagraphs(pkg),
+        images: [],
+        extraFiles: [{
+          name: "customXml/clinic-data.json",
+          data: JSON.stringify(pkg),
+        }],
+      });
+      downloadBlob(buildFileName(), blob);
+      showToast("文字病历 Word 已导出，请发给整合人员");
+    } catch (error) {
+      console.error(error);
+      showToast("文字 Word 生成失败，请重试");
+    } finally {
+      elements.exportTextTop.disabled = false;
+      elements.exportTextTop.textContent = "导出文字文档";
+      elements.exportTextBottom.disabled = false;
+      elements.exportTextBottom.textContent = "导出文字 Word";
+    }
+  }
+
+  async function importTextPackage() {
+    const file = elements.importTextInput.files?.[0];
+    elements.importTextInput.value = "";
+    if (!file) return;
+    try {
+      const pkg = await window.ClinicPackage.read(file);
+      if (pkg.schema !== PACKAGE_SCHEMA) throw new Error("这不是问诊文字台导出的 Word 文档");
+      if (!window.confirm("导入文字文档会替换当前文字草稿，确定继续吗？")) return;
+      hydrateFromPackage(pkg);
+      syncForm();
+      buildSectionEditor();
+      bindEditorContents();
+      updateMeta();
+      saveDraft();
+      showToast("文字文档已导入");
+    } catch (error) {
+      showToast(error.message || "文字 Word 文档无法读取");
+    }
+  }
+
+  function bindEditorContents() {
+    SECTION_DEFINITIONS.forEach((section) => {
+      const editor = elements.sectionList.querySelector(`[data-editor-key="${section.key}"]`);
+      if (!editor) return;
+      editor.innerHTML = sanitizeEditorHtml(state.sections[section.key] || "");
+      prepareTokens(editor);
+    });
+  }
+
+  function startNewRecord() {
+    if (!window.confirm("新建会替换当前本页草稿，已导出的 Word 不受影响。确定继续吗？")) return;
+    Object.assign(state, {
+      caseCode: createCaseCode(),
+      patientName: "",
+      diagnosis: "",
+      visitDate: localDateValue(),
+      recorder: "",
+      chiefComplaint: "",
+      needsPhotos: true,
+      sections: {},
+      extraNotes: "",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    syncForm();
+    buildSectionEditor();
+    updateMeta();
+    saveDraft();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast(`已新建患者，本病例配对码：${state.caseCode}`);
+  }
+
+  async function copyCaseCode() {
+    try {
+      await navigator.clipboard.writeText(state.caseCode);
+      showToast("配对码已复制");
+    } catch {
+      const temporary = document.createElement("textarea");
+      temporary.value = state.caseCode;
+      document.body.appendChild(temporary);
+      temporary.select();
+      document.execCommand("copy");
+      temporary.remove();
+      showToast(`配对码：${state.caseCode}`);
+    }
+  }
+
+  function buildFileName() {
+    const name = state.patientName.trim() || "未命名患者";
+    return `问诊文字_${name}_${state.caseCode}.docx`.replace(/[\\/:*?"<>|]/g, "_");
+  }
+
+  function buildTextDocumentParagraphs(pkg) {
+    const paragraphs = [];
+    const patient = pkg.patient || {};
+    const header = [
+      patient.name,
+      patient.diagnosis,
+      formatDate(patient.visitDate),
+      patient.recorder,
+    ].filter(Boolean);
+    paragraphs.push({
+      runs: [{ text: header.join("  ") + `  配对码 ${pkg.caseCode}` }],
+      size: 13,
+      bold: true,
+      after: 300,
+      line: 1.45,
+    });
+    if (patient.chiefComplaint) {
+      paragraphs.push({
+        runs: [{ text: patient.chiefComplaint }],
+        size: 15,
+        bold: true,
+        color: RED,
+        after: 320,
+        line: 1.5,
+      });
+    }
+    for (const section of pkg.sections || []) {
+      const runs = parseRichHtml(section.html || "");
+      if (!runs.length) runs.push({ text: "—", color: "#999999" });
+      paragraphs.push({
+        runs: [{ text: `${section.label || section.key}：`, bold: true }, ...runs],
+        size: 11,
+        after: 180,
+        line: 1.6,
+      });
+    }
+    if (pkg.extraNotes) {
+      paragraphs.push({
+        runs: [{ text: "补充记录", bold: true }],
+        size: 11,
+        before: 240,
+        after: 100,
+      });
+      paragraphs.push({
+        runs: [{ text: pkg.extraNotes }],
+        size: 11,
+        after: 160,
+        line: 1.7,
+      });
+    }
+    return paragraphs;
+  }
+
+  function parseRichHtml(html) {
+    const root = document.createElement("div");
+    root.innerHTML = sanitizeEditorHtml(html);
+    const runs = [];
+
+    function add(text, inherited) {
+      if (!text) return;
+      const previous = runs[runs.length - 1];
+      if (previous && previous.text !== "\n" &&
+          Boolean(previous.bold) === Boolean(inherited.bold) &&
+          (previous.color || "") === (inherited.color || "")) {
+        previous.text += text;
+      } else {
+        runs.push({ text, bold: inherited.bold, color: inherited.color });
+      }
+    }
+
+    function lineBreak() {
+      if (runs.length && runs[runs.length - 1].text !== "\n") runs.push({ text: "\n" });
+    }
+
+    function colorOf(node, inheritedColor) {
+      const raw = node.getAttribute?.("color") || node.style?.color || "";
+      if (!raw) return inheritedColor;
+      const value = String(raw).toLowerCase();
+      const match = value.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
+      if (!match) return /^#[0-9a-f]{6}$/i.test(value) ? value : inheritedColor;
+      const toHex = (number) => Number(number).toString(16).padStart(2, "0");
+      return `#${toHex(match[1])}${toHex(match[2])}${toHex(match[3])}`;
+    }
+
+    function walk(node, inherited, isRoot = false) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        add(node.nodeValue.replace(/\u00a0/g, " "), inherited);
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      if (node.tagName === "BR") {
+        lineBreak();
+        return;
+      }
+      const block = ["DIV", "P"].includes(node.tagName);
+      if (block && !isRoot) lineBreak();
+      const next = {
+        bold: inherited.bold || ["B", "STRONG"].includes(node.tagName),
+        color: colorOf(node, inherited.color),
+      };
+      Array.from(node.childNodes).forEach((child) => walk(child, next));
+      if (block && !isRoot) lineBreak();
+    }
+
+    Array.from(root.childNodes).forEach((node) => walk(node, { bold: false, color: "" }, true));
+    while (runs[0]?.text === "\n") runs.shift();
+    while (runs[runs.length - 1]?.text === "\n") runs.pop();
+    return runs;
+  }
+
+  function formatDate(value) {
+    const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return match ? `${match[1]}.${match[2]}.${match[3]}` : String(value || "");
+  }
+
+  function sanitizeEditorHtml(html) {
+    const source = document.createElement("div");
+    source.innerHTML = html || "";
+    const allowed = new Set(["DIV", "P", "BR", "B", "STRONG", "SPAN", "FONT", "U", "I"]);
+
+    function clean(parent) {
+      Array.from(parent.childNodes).forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) return;
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          node.remove();
+          return;
+        }
+        clean(node);
+        if (!allowed.has(node.tagName)) {
+          node.replaceWith(...Array.from(node.childNodes));
+          return;
+        }
+        Array.from(node.attributes).forEach((attribute) => {
+          const isColor = ["SPAN", "FONT"].includes(node.tagName) && ["color", "style"].includes(attribute.name);
+          const isClass = node.tagName === "SPAN" && attribute.name === "class";
+          if (!isColor && !isClass) node.removeAttribute(attribute.name);
+        });
+        if (node.hasAttribute("style")) {
+          const color = node.style.color;
+          node.removeAttribute("style");
+          if (color) node.style.color = color;
+        }
+      });
+    }
+
+    clean(source);
+    return source.innerHTML.replace(/\u00a0/g, " ");
+  }
+
+  function htmlToText(html) {
+    const div = document.createElement("div");
+    div.innerHTML = sanitizeEditorHtml(html);
+    return div.textContent.replace(/\u00a0/g, " ").trim();
+  }
+
+  function createCaseCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let result = "A";
+    for (let i = 0; i < 6; i += 1) {
+      result += alphabet[Math.floor(Math.random() * alphabet.length)];
+    }
+    return result;
+  }
+
+  function normalizeCaseCode(value) {
+    return String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  }
+
+  function localDateValue() {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  function isRed(value) {
+    const normalized = String(value || "").toLowerCase();
+    return normalized.includes("198, 40, 40") || normalized.includes("#c62828");
+  }
+
+  function downloadBlob(fileName, blob) {
+    if (window.ClinicPlatform?.deliver) {
+      window.ClinicPlatform.deliver(fileName, blob);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    elements.toast.textContent = message;
+    elements.toast.classList.add("is-visible");
+    toastTimer = window.setTimeout(() => elements.toast.classList.remove("is-visible"), 2600);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+})();
+</script>
+</body>
+</html>

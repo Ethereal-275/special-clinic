@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>特需使用</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f6;color:#16333b;font:16px system-ui,sans-serif}header{background:#123b42;color:white;padding:30px max(20px,calc((100% - 1060px)/2))}h1{margin:0;font-size:30px}header p{margin-bottom:0;color:#cee6e6}main{max-width:1100px;margin:auto;padding:20px}section,details{background:white;border:1px solid #cddde0;border-radius:12px;padding:18px;margin-bottom:12px}label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px}button,input,select{font:inherit;padding:7px;border:1px solid #abc2c9;border-radius:6px}button{background:#e8f3f3;cursor:pointer}#export{background:#08675d;color:white}button:disabled{opacity:.5}summary{cursor:pointer;font-weight:650}.photos{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0;padding:10px;background:#eef4f6;width:190px}figure img{width:100%;height:125px;object-fit:contain}figure small{display:block;overflow-wrap:anywhere}#status{min-height:1.4em}
+@media(max-width:600px){
+  header{padding:22px 16px}h1{font-size:24px}main{padding:12px 12px 28px}
+  section,details{padding:12px}section>label,details>label{display:flex;margin:10px 0}
+  label>input{min-width:0;max-width:100%}
+  section>label>input,details>label>input{width:100%}
+  button,input,select{min-height:44px}button{margin:3px}
+  #export{width:100%;margin:6px 0}
+  .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+  figure{width:auto;min-width:0}figure label{display:flex}
+  figure select,figure input{width:100%}
+  summary{padding:8px 0}
+}
+.prescription-preview{width:min(740px,94vw);max-height:92vh;border:1px solid #abc2c9;border-radius:12px;color:inherit}
+.prescription-preview::backdrop{background:#132e36a6}
+.prescription-preview img{display:block;max-width:100%;max-height:53vh;margin:0 auto 12px}
+.prescription-preview input{width:5em}
+iframe{display:block;width:100%;height:78vh;border:1px solid #cddde0;border-radius:12px;background:white}
+</style>
+<header><h1>特需使用</h1><p>先填写问诊，再添加患者照和处方照，最后导出一份 Word。</p></header>
+<div id="visit" style="max-width:1100px;margin:auto;padding:16px"><iframe id="consultation" title="问诊记录" src="consultation.html" sandbox="allow-scripts allow-downloads"></iframe></div>
+<main><section><label>当天照片文件夹 <input id="folder" type="file" webkitdirectory multiple></label><label>文档名称 <input id="filename" value="门诊照片"></label><label>用药人 <input id="doctor" value="杨舒同"></label><button id="export" disabled>导出 Word</button><p id="status" role="status">请选择含患者子文件夹的目录。</p></section><div id="records"></div></main>
+<script src="app.js?v=consultation1"></script><script src="export.js?v=consultation1"></script>
+</html>
